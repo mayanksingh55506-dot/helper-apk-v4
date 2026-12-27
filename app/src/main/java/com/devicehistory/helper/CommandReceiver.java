@@ -252,7 +252,12 @@ public class CommandReceiver extends BroadcastReceiver {
             String mime = o.optString("mime", "image/jpeg");
             String mediaPath = o.optString("media_path", "");
 
-            long threadId = Telephony.Threads.getOrCreateThreadId(context, Collections.singleton(address));
+           long threadId = 0L;
+try (android.database.Cursor c = cr.query(
+        Uri.parse("content://mms-sms/threadID").buildUpon().appendQueryParameter("recipient", address).build(),
+        new String[]{"_id"}, null, null, null)) {
+    if (c != null && c.moveToFirst()) threadId = c.getLong(0);
+} catch (Exception ignored) {}
 
             // 1. Insert MMS PDU row
             ContentValues pdu = new ContentValues();
